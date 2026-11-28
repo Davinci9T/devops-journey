@@ -119,7 +119,6 @@ devops-journey/
 ## 📓 Learning Log
 
 A chronological record of progress, experiments, and milestones.
-[cheat sheet](notes/cheat-sheets/linux.md)
 
 | Date | Progress |
 |---|---|
