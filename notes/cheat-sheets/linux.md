@@ -249,3 +249,20 @@ UUID=<UUID>          /data    ext4    defaults      0      2
 - файлы в `/usr/lib/systemd/system/` затирает `apt upgrade`, свои правки — только через `systemctl edit` (они ложатся в `/etc`);
 - ufw stateful: старое ssh-окно живёт, проверять новым входом. `timed out` — пакет молча выброшен, `refused` — на порту никого;
 - в `init=/bin/bash` ошибка `Authentication token manipulation error` значит, что корень `ro`. `exit` там нельзя — паника ядра.
+
+## sudo, журнал apt, скрипты пакетов (неделя 2, 27.11)
+
+| Задача | Команда |
+|---|---|
+| Статус пароля своей учётки: задан, заблокирован, когда меняли | `passwd -S` (`P` / `L` / `NP`, дата по UTC) |
+| Неудачные попытки sudo за сегодня, по всем загрузкам | `journalctl -S today \| grep -e "authentication failure" -e chkpwd` |
+| Увидеть, что на самом деле печатается при вводе пароля | `cat` → набрать пароль → Ctrl+C → `clear` |
+| Кто и когда обновлял nginx: робот или человек | `grep -B5 -A1 nginx /var/log/apt/history.log` |
+| Что пакет делает со службой при обновлении | `grep -n -e upgrade -e restart /var/lib/dpkg/info/nginx*.postinst` |
+
+### Problems and Fixes
+- sudo в ssh пишет `Authentication failed`, а в консоли пароль проходит: ключ ни при чём, пароль на сервере в порядке. Разница в том, что печатает Windows (раскладка, Caps Lock, NumLock), проверять через `cat`;
+- `journalctl -b` видит только текущую загрузку. Если после ошибок была перезагрузка — `-S today`;
+- в `history.log`: робот — `Commandline: /usr/bin/unattended-upgrade` без `Requested-By`, человек — `Requested-By: someuser (1000)`. `-B3` может потерять `Start-Date`, брать с запасом;
+- `Connection ... closed by remote host` — сервер сам закрыл сессию (например, перезагрузка);
+- `Stopping`/`Started` после `apt upgrade` — перезапуск из скрипта пакета (`nginx-common.postinst`, `_dh_action=restart`), а `Upgrading binary` — из `nginx.postinst`.
