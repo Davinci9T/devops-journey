@@ -266,3 +266,5 @@ UUID=<UUID>          /data    ext4    defaults      0      2
 - в `history.log`: робот — `Commandline: /usr/bin/unattended-upgrade` без `Requested-By`, человек — `Requested-By: someuser (1000)`. `-B3` может потерять `Start-Date`, брать с запасом;
 - `Connection ... closed by remote host` — сервер сам закрыл сессию (например, перезагрузка);
 - `Stopping`/`Started` после `apt upgrade` — перезапуск из скрипта пакета (`nginx-common.postinst`, `_dh_action=restart`), а `Upgrading binary` — из `nginx.postinst`.
+
+## Week 2 Day 1 - cron, back up, scripts 
